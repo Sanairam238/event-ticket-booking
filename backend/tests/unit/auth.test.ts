@@ -73,4 +73,48 @@ describe("User Registration", () => {
         expect(mockDependencies.createUser).not.toHaveBeenCalled();
     });
 
+    it("should reject an invalid email address", async () => {
+        const input = {
+            name: "Sana",
+            email: "invalid-email",
+            password: "SecurePass123!",
+        };
+
+        await expect(
+            registerUser(input, mockDependencies)
+        ).rejects.toThrow("Invalid email address");
+
+        expect(mockDependencies.findByEmail).not.toHaveBeenCalled();
+        expect(mockDependencies.createUser).not.toHaveBeenCalled();
+    });
+    it("should reject registration when email is missing", async () => {
+        const input = {
+            name: "Sana",
+            email: "",
+            password: "SecurePass123!",
+        };
+
+        await expect(
+            registerUser(input, mockDependencies)
+        ).rejects.toThrow("Invalid email address");
+
+        expect(mockDependencies.findByEmail).not.toHaveBeenCalled();
+        expect(mockDependencies.createUser).not.toHaveBeenCalled();
+    });
+    it("should reject registration when password is missing", async () => {
+        const input = {
+            name: "Sana",
+            email: "sana@example.com",
+            password: "",
+        };
+
+        await expect(
+            registerUser(input, mockDependencies)
+        ).rejects.toThrow("Password is required");
+
+        expect(mockDependencies.hashPassword).not.toHaveBeenCalled();
+        expect(mockDependencies.createUser).not.toHaveBeenCalled();
+    });
+
+
 });
