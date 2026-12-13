@@ -58,4 +58,55 @@ describe("Event Repository", () => {
         });
         expect(result.name).toBe("Tech Conference");
     });
+    it("should delete an event by its ID", async () => {
+        const mockDelete = jest.fn().mockResolvedValue({
+            id: "event-1",
+            name: "Tech Conference",
+        });
+
+        const mockPrisma = {
+            event: {
+                delete: mockDelete,
+            },
+        };
+
+        const repository = new EventRepository(mockPrisma as any);
+
+        const result = await repository.deleteEvent("event-1");
+
+        expect(mockDelete).toHaveBeenCalledWith({
+            where: { id: "event-1" },
+        });
+
+        expect(result.name).toBe("Tech Conference");
+    });
+    it("should increase total and available seats", async () => {
+        const mockUpdate = jest.fn().mockResolvedValue({
+            id: "event-1",
+            totalSeats: 120,
+            availableSeats: 90,
+        });
+
+        const mockPrisma = {
+            event: {
+                update: mockUpdate,
+            },
+        };
+
+        const repository = new EventRepository(mockPrisma as any);
+
+        const result = await repository.addSeats("event-1", 20);
+
+        expect(mockUpdate).toHaveBeenCalledWith({
+            where: { id: "event-1" },
+            data: {
+                totalSeats: { increment: 20 },
+                availableSeats: { increment: 20 },
+            },
+        });
+
+        expect(result.totalSeats).toBe(120);
+        expect(result.availableSeats).toBe(90);
+    });
 });
+

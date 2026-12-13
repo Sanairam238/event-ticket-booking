@@ -10,7 +10,7 @@ type User = {
     name: string;
     email: string;
     password: string;
-    role: "CUSTOMER";
+    role: "CUSTOMER" | "ADMIN";
 };
 
 type AuthDependencies = {
