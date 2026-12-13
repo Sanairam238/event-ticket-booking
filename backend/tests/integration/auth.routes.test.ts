@@ -3,6 +3,7 @@ import app from "../../src/app";
 
 jest.mock("../../src/services/auth.integration", () => ({
     register: jest.fn(),
+    login: jest.fn(),
 }));
 
 import { register } from "../../src/services/auth.integration";
@@ -81,5 +82,46 @@ describe("POST /api/auth/register", () => {
             });
 
         expect(response.status).toBe(409);
+    });
+    it("should login successfully with valid credentials", async () => {
+        const { login } = require("../../src/services/auth.integration");
+
+        jest.mocked(login).mockResolvedValue({
+            user: {
+                id: "user-1",
+                name: "Sana",
+                email: "sana@example.com",
+                role: "CUSTOMER",
+            },
+            token: "test-jwt-token",
+        });
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email: "sana@example.com",
+                password: "SecurePass123!",
+            });
+
+        expect(response.status).toBe(200);
+        expect(response.body.token).toBe("test-jwt-token");
+        expect(response.body.user.password).toBeUndefined();
+    });
+
+    it("should reject login with invalid credentials", async () => {
+        const { login } = require("../../src/services/auth.integration");
+
+        jest.mocked(login).mockRejectedValue(
+            new Error("Invalid email or password")
+        );
+
+        const response = await request(app)
+            .post("/api/auth/login")
+            .send({
+                email: "sana@example.com",
+                password: "WrongPassword",
+            });
+
+        expect(response.status).toBe(401);
     });
 });
